@@ -1,19 +1,18 @@
-
-//g++ -o code C:\Users\pavan\OneDrive\Documents\Jarvis2.0\Main\hi.c && code.exe
-//gcc -g hi.c -o hi.exe
 #include <stdio.h>
 #include <stdlib.h>
 #include <conio.h>
 #include <windows.h>
 #include <time.h>
 
+int rgen(int no);
 void intro();
 void gplay();
-int rgen(int no);
 void hideCursor();
 void resetCursorPosition();
 void input();
 void rules();
+void gao();
+void board();
 
 int i,j,bx=30,by=100,frx=0,fry=0,len=0,hx,hy,tail[100][2],lent=-1,prex,prey,grun=1;
 char head='O',body='o',bdy[30][100],move='p',dir='d';//dir d is default firection to start moving
