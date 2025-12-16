@@ -15,7 +15,7 @@ void resetCursorPosition();
 void input();
 void rules();
 
-int i,j,bx=30,by=100,frx=0,fry=0,len=0,hx,hy,tail[100][2],lent=-1,prex,prey;
+int i,j,bx=30,by=100,frx=0,fry=0,len=0,hx,hy,tail[100][2],lent=-1,prex,prey,grun=1;
 char head='O',body='o',bdy[30][100],move='p',dir='d';//dir d is default firection to start moving
 
 int main()
@@ -53,7 +53,7 @@ void intro()
     printf("|                   ______/ /  / / | /   / /   / /     |  |\\ \\    / /____                          |\n");
     printf("|                  /_______/  /_/  |/   /_/   /_/      |__| \\__\\ /______/                          |\n");
     printf("|                                                                                                  |\n");
-    printf("|                                                                                                  |\n");
+    printf("|                    ( Please use full screen mode for the best experience)                        |\n");
     printf("|                          _     _     __    _                                                     |\n");
     printf("|                         / \\   / \\   / \\   / \\                                                    |\n");
     printf("|________________________/  __\\/  __\\/  __\\/ __\\___________________________________________________|\n");
@@ -121,6 +121,48 @@ void rules()
     printf("|     7. Snake cannot eat its own body and will be eliminated                                      |\n");
     printf("+--------------------------------------------------------------------------------------------------+\n");
 }
+void gao(int wonf)
+{ 
+    printf("\n\n\n\n");
+    for (i = 0; i < (bx/2)-4; i++) {
+            for (j = 0; j < by; j++) {
+                printf("%c", bdy[i][j]);
+            }
+            printf("\n");
+        }  
+    if(wonf)
+    {
+        printf("+--------------------------------------------------------------------------------------------------+\n");                                                                                               
+        printf("|                ___    _   __  __  ____     ___  __      __ ____  ____                            |\n");
+        printf("|               / __|  / \\ |  \\/  ||  __|   / _ \\ \\ \\    / /|  __||  _ \\                           | \n");
+        printf("|              | | _  / _ \\| |\\/| || |__   | | | | \\ \\  / / | |__ | |_| |                          |\n");
+        printf("|              | |_| | / \\ | |  | ||  __|  | |_| |  \\ \\/ /  |  __||  _  /                          |\n");
+        printf("|              \\____|/_/ \\_\\_|  |_||____|   \\___/    \\__/   |____||_| \\_\\                          |\n");
+        printf("+--------------------------------------------------------------------------------------------------+\n");
+        printf("|                        YOUR SCORE : %d                        LENGTH : %d                          |\n",(lent+1)*10,lent + 1);
+        printf("+--------------------------------------------------------------------------------------------------+\n");
+    }
+    else
+    {
+        printf("+--------------------------------------------------------------------------------------------------+\n");
+        printf("|                    __   __   ____   _    _     _      _    ____    _   _                         |\n");
+        printf("|                    \\ \\ / /  /    \\ | |  | |   | |    | |  /    \\  | \\ | |                        |\n");
+        printf("|                     \\   /  |      || |  | |   | | /\\ | | |      | |  \\| |                        |\n");
+        printf("|                      | |   |      || |__| |   | |/  \\| | |      | | |\\  |                        |\n");
+        printf("|                      |_|    \\____/  \\____/     \\_/\\__/    \\____/  |_| \\_|                        |\n");
+        printf("+--------------------------------------------------------------------------------------------------+\n");
+        printf("+--------------------------------------------------------------------------------------------------+\n");
+        printf("|                        YOUR SCORE : 1000                        LENGTH : 100                     |\n");
+        printf("+--------------------------------------------------------------------------------------------------+\n");
+    }
+    for (i = (bx/2)+5; i < bx; i++) {
+            for (j = 0; j < by; j++) {
+                printf("%c", bdy[i][j]);
+            }
+            printf("\n");
+        } 
+}
+
 
 int rgen(int no)
 {
@@ -176,7 +218,8 @@ void input() {
             if (dir != 'w') dir = 's';
             break;
         case 'x':
-            printf("\nGame Over! Final length: %d Score :  %d\n", lent + 1,(lent+1)*10);
+            gao(1);
+            // printf("\nGame Over! Final length: %d Score :  %d\n", lent + 1,(lent+1)*10);
             exit(0);
         }
     }
@@ -205,7 +248,8 @@ void gplay()
         // Check for collisions
         if (hx == 0 || hx == bx - 1 || hy == 0 || hy == by - 1 || bdy[hx][hy] == body)
         {
-            printf("\nGame Over! Final length: %d Score :  %d\n", lent + 1,(lent+1)*10);
+            gao(1);
+            // printf("\nGame Over! Final length: %d Score :  %d\n", lent + 1,(lent+1)*10);
             break;
         }
 
@@ -257,11 +301,11 @@ void gplay()
 
         // Handle input and delay
         input();
-        Sleep(5);
+        Sleep(50);
     }
     if(len==100)
     {
-        printf("Congrats ! Your WON !......");
+        gao(0);
     }
 }
 
