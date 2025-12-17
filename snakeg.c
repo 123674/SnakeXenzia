@@ -13,13 +13,28 @@ void input();
 void rules();
 void gao();
 void board();
+void hscore(int sc);
 
-int i,j,bx=30,by=100,frx=0,fry=0,len=0,hx,hy,tail[100][2],lent=-1,prex,prey,grun=1;
+int i,j,bx=30,by=100,frx=0,fry=0,len=0,hx,hy,tail[100][2],lent=-1,prex,prey,grun=1,highScore=0,cscore=0;
 char head='O',body='o',bdy[30][100],move='p',dir='d';//dir d is default firection to start moving
 
 int main()
 {
     int choice;
+    FILE *fp;
+    fp = fopen("highscore.txt", "r");
+    if (fp == NULL) {
+        // File doesn't exist yet — create it with score 0
+        fp = fopen("highscore.txt", "w");
+        if (fp != NULL) {
+            fprintf(fp, "0");
+            fclose(fp);
+        }
+        return 0;
+    }
+
+    fscanf(fp, "%d", &highScore);
+    fclose(fp);
     while(choice-1)
     {
         intro();
@@ -99,8 +114,7 @@ void rules()
     printf("||  _  /| |__| | |____| |____ ____) | / ____ \\  | |\\  || |__| | | | |_ | |__| |_| |_| |__| | |____ |\n");
     printf("||_| \\_\\ \\____/|______|______|_____/ /_/    \\_\\ |_| \\_||_____/   \\_____|\\____/|_____|_____/|______||\n");
     printf("|                                                                                                  |\n");
-    printf("|                                                                                                  |\n");
-    printf("|     1. ooooO -> Snake                                                                            |\n");
+    printf("|     1. ooooO -> Is the Snake with the head -> O and body -> o                                    |\n");
     printf("|                                                                                                  |\n");
     printf("|     2. Snake can be controled by the following keys                                               |\n");
     printf("|          = 'w' -> up                                                                             |\n");
@@ -108,16 +122,17 @@ void rules()
     printf("|          = 's' -> down                                                                           |\n");
     printf("|          = 'd' -> right                                                                          |\n");
     printf("|          = 'x' -> quit                                                                           |\n");
+    printf("| NOTE:If you are moving in one direction,then you cannot immediately switch to opposite direction |\n");
     printf("|                                                                                                  |\n");
     printf("|     3. @ -> Food of the snake which grows the snake by 1                                         |\n");
     printf("|                                                                                                  |\n");
     printf("|     4. Each Food gives 10 points to your total score                                             |\n");
     printf("|                                                                                                  |\n");
-    printf("|     5. Snake can have maximum lenght of 100 and then you win                                     |\n");
+    printf("|     5. Snake can have maximum lenght of 100 and you win                                          |\n");
     printf("|                                                                                                  |\n");
-    printf("|     6. If Snake touches the boundries will be eliminated                                         |\n");
+    printf("|     6. If Snake touches the boundries, it will be eliminated                                     |\n");
     printf("|                                                                                                  |\n");
-    printf("|     7. Snake cannot eat its own body and will be eliminated                                      |\n");
+    printf("|     7. Snake cannot eat its own body,otherwise it will be eliminated                             |\n");
     printf("+--------------------------------------------------------------------------------------------------+\n");
 }
 void gao(int wonf)
@@ -132,16 +147,17 @@ void gao(int wonf)
     if(wonf)
     {
         printf("+--------------------------------------------------------------------------------------------------+\n");                                                                                               
-        printf("|                ___    _   __  __  ____     ___  __      __ ____  ____                            |\n");
-        printf("|               / __|  / \\ |  \\/  ||  __|   / _ \\ \\ \\    / /|  __||  _ \\                           | \n");
-        printf("|              | | _  / _ \\| |\\/| || |__   | | | | \\ \\  / / | |__ | |_| |                          |\n");
-        printf("|              | |_| | / \\ | |  | ||  __|  | |_| |  \\ \\/ /  |  __||  _  /                          |\n");
-        printf("|              \\____|/_/ \\_\\_|  |_||____|   \\___/    \\__/   |____||_| \\_\\                          |\n");
+        printf("|                   ___    _   __  __  ____     ___  __      __ ____  ____                         |\n");
+        printf("|                  / __|  / \\ |  \\/  ||  __|   / _ \\ \\ \\    / /|  __||  _ \\                        | \n");
+        printf("|                 | | _  / _ \\| |\\/| || |__   | | | | \\ \\  / / | |__ | |_| |                       |\n");
+        printf("|                 | |_| | / \\ | |  | ||  __|  | |_| |  \\ \\/ /  |  __||  _  /                       |\n");
+        printf("|                 \\____|/_/ \\_\\_|  |_||____|   \\___/    \\__/   |____||_| \\_\\                       |\n");
         printf("+--------------------------------------------------------------------------------------------------+\n");
-        printf("|                        YOUR SCORE : %d                        LENGTH : %d                          |\n",(lent+1)*10,lent + 1);
+        printf("|                  CURRENT SCORE : %d                       HIGH SCORE : %d                  |\n",cscore,highScore);
         printf("+--------------------------------------------------------------------------------------------------+\n");
     }
     else
+
     {
         printf("+--------------------------------------------------------------------------------------------------+\n");
         printf("|                    __   __   ____   _    _     _      _    ____    _   _                         |\n");
@@ -151,7 +167,7 @@ void gao(int wonf)
         printf("|                      |_|    \\____/  \\____/     \\_/\\__/    \\____/  |_| \\_|                        |\n");
         printf("+--------------------------------------------------------------------------------------------------+\n");
         printf("+--------------------------------------------------------------------------------------------------+\n");
-        printf("|                        YOUR SCORE : 1000                        LENGTH : 100                     |\n");
+        printf("|                    CURRENT SCORE : 1000                     HIGH SCORE : 1000                    |\n");
         printf("+--------------------------------------------------------------------------------------------------+\n");
     }
     for (i = (bx/2)+5; i < bx; i++) {
@@ -162,6 +178,16 @@ void gao(int wonf)
         } 
 }
 
+void hscore(int sc) {
+    FILE *fp = fopen("highscore.txt", "w");
+    if (fp == NULL) {
+        printf("Error updating high score!\n");
+        return;
+    }
+    fprintf(fp, "%d", sc);
+    fclose(fp);
+    
+}
 
 int rgen(int no)
 {
@@ -196,7 +222,7 @@ void board()
     {
         frx=rgen(bx-1);
         fry=rgen(by-1);
-        //printf("bx : %d by : %d bdy : %c \n",ranx,rany,bdy[ranx][rany]);
+       
     }while((frx == hx && fry == hy) || bdy[frx][fry]==body || frx==0 || frx==bx-1 || fry==0 || fry==by-1);// here bdy[ranx][rany]==head cannot be used since @ will replace head
     bdy[frx][fry]='@';
 }
@@ -218,7 +244,6 @@ void input() {
             break;
         case 'x':
             gao(1);
-            // printf("\nGame Over! Final length: %d Score :  %d\n", lent + 1,(lent+1)*10);
             exit(0);
         }
     }
@@ -248,7 +273,6 @@ void gplay()
         if (hx == 0 || hx == bx - 1 || hy == 0 || hy == by - 1 || bdy[hx][hy] == body)
         {
             gao(1);
-            // printf("\nGame Over! Final length: %d Score :  %d\n", lent + 1,(lent+1)*10);
             break;
         }
 
@@ -269,6 +293,11 @@ void gplay()
             lent++;
             tail[lent][0] = prex;
             tail[lent][1] = prey;
+            cscore=(lent+1)*10;
+            if(highScore<cscore)
+            {
+                highScore=cscore;
+            }
             board(); // create new fruit
         }
 
@@ -290,7 +319,7 @@ void gplay()
         bdy[hx][hy] = head;
 
         // Print board
-        printf("Score = %d                                                                                               \n",(lent+1)*10);
+        printf("Score = %d                                                                  High Score=%d                 \n",cscore,highScore);
         for (i = 0; i < bx; i++) {
             for (j = 0; j < by; j++) {
                 printf("%c", bdy[i][j]);
@@ -300,8 +329,9 @@ void gplay()
 
         // Handle input and delay
         input();
-        Sleep(50);
+        Sleep(10);
     }
+    hscore(highScore);
     if(len==100)
     {
         gao(0);
